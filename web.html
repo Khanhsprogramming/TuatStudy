@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TuatStudy</title>
+
+<style>
+:root {
+    --main: #4a90e2;
+    --bg: #f4f6f9;
+    --card: white;
+    --text: black;
+}
+
+.dark {
+    --bg: #1e1e2f;
+    --card: #2c2c3c;
+    --text: white;
+}
+
+body {
+    margin: 0;
+    font-family: Arial;
+    background: var(--bg);
+    color: var(--text);
+    overflow-x: hidden;
+}
+
+/* HEADER */
+header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--main);
+    color: white;
+    padding: 10px 20px;
+}
+
+.logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.logo img {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+}
+
+nav {
+    display: flex;
+    justify-content: center;
+    flex: 1;
+}
+
+nav button {
+    margin: 0 10px;
+    padding: 10px 15px;
+    border: none;
+    background: none;
+    color: white;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+nav button:hover {
+    border-bottom: 2px solid white;
+}
+
+.toggle {
+    background: white;
+    color: black;
+    padding: 5px 10px;
+    border-radius: 5px;
+    margin-left: 5px;
+}
+
+/* SECTION */
+.section {
+    display: none;
+    padding: 20px;
+}
+
+.active {
+    display: block;
+}
+
+/* CARD */
+.card {
+    background: var(--card);
+    padding: 20px;
+    margin: 15px 0;
+    border-radius: 15px;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+}
+
+/* TIMER */
+.timer {
+    font-size: 50px;
+    text-align: center;
+}
+
+/* TEXTAREA */
+textarea {
+    width: 100%;
+    height: 150px;
+    border-radius: 10px;
+    padding: 10px;
+}
+
+/* SAO BĂNG */
+.stars {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+}
+
+.star {
+    position: absolute;
+    width: 3px;
+    height: 3px;
+    background: white;
+    animation: fall linear infinite;
+}
+
+@keyframes fall {
+    0% { transform: translateY(-10px); opacity:1; }
+    100% { transform: translateY(100vh) translateX(200px); opacity:0; }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">
+        <img src="logo.png">
+        <h2>TuatStudy</h2>
+    </div>
+
+    <nav>
+        <button onclick="show('home')">Trang chủ</button>
+        <button onclick="show('subjects')">Môn học</button>
+        <button onclick="show('notes')">Ghi chú</button>
+        <button onclick="show('timer')">Pomodoro</button>
+    </nav>
+
+    <div>
+        <button class="toggle" onclick="toggleYT()">🎵</button>
+        <button class="toggle" onclick="toggleDark()">🌙</button>
+    </div>
+</header>
+
+<!-- HOME -->
+<div id="home" class="section active">
+    <div class="card">
+        <h2>Chào mừng đến với TuatStudy</h2>
+        <p>Học tập hiệu quả hơn mỗi ngày 🚀</p>
+    </div>
+</div>
+
+<!-- SUBJECT -->
+<div id="subjects" class="section">
+    <div class="card">📘 Toán</div>
+    <div class="card">⚡ Vật lý</div>
+    <div class="card">🧪 Hóa học</div>
+    <div class="card">🌍 Tiếng Anh</div>
+</div>
+
+<!-- NOTES -->
+<div id="notes" class="section">
+    <div class="card">
+        <h3>Ghi chú</h3>
+        <textarea id="note"></textarea><br><br>
+        <button onclick="saveNote()">Lưu</button>
+    </div>
+</div>
+
+<!-- TIMER -->
+<div id="timer" class="section">
+    <div class="card">
+        <h3>Pomodoro 25 phút</h3>
+        <div class="timer" id="time">25:00</div>
+        <div style="text-align:center;">
+            <button onclick="start()">Start</button>
+            <button onclick="pause()">Pause</button>
+            <button onclick="reset()">Reset</button>
+        </div>
+    </div>
+</div>
+
+<!-- YOUTUBE PLAYER -->
+<iframe id="ytPlayer"
+width="0" height="0"
+src="https://www.youtube.com/watch?v=nZtFlrwCbs4&pp=ygUXbmjhuqFjIGxvZmkgY2hpbGwgaOG7jWM%3D"
+frameborder="0"
+allow="autoplay">
+</iframe>
+
+<!-- SAO -->
+<div class="stars"></div>
+
+<script src="https://www.youtube.com/iframe_api"></script>
+
+<script>
+// TAB
+function show(id){
+    document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+}
+
+// DARK MODE
+function toggleDark(){
+    document.body.classList.toggle('dark');
+}
+
+// NOTE
+function saveNote(){
+    localStorage.setItem("note", note.value);
+    alert("Đã lưu!");
+}
+
+window.onload = ()=>{
+    note.value = localStorage.getItem("note") || "";
+};
+
+// TIMER
+let time = 1500;
+let interval;
+let display = document.getElementById("time");
+
+function start(){
+    if(interval) return;
+    interval = setInterval(()=>{
+        time--;
+        update();
+        if(time<=0){
+            clearInterval(interval);
+            alert("Xong!");
+        }
+    },1000);
+}
+
+function pause(){
+    clearInterval(interval);
+    interval = null;
+}
+
+function reset(){
+    clearInterval(interval);
+    interval = null;
+    time = 1500;
+    update();
+}
+
+function update(){
+    let m = Math.floor(time/60);
+    let s = time%60;
+    display.innerText = `${m}:${s<10?'0':''}${s}`;
+}
+
+// YOUTUBE MUSIC
+let player;
+let isPlaying = false;
+
+function onYouTubeIframeAPIReady() {
+    player = new YT.Player('ytPlayer');
+}
+
+function toggleYT(){
+    if(!player) return;
+
+    if(isPlaying){
+        player.pauseVideo();
+    } else {
+        player.playVideo();
+    }
+
+    isPlaying = !isPlaying;
+}
+
+// SAO BĂNG
+function createStar(){
+    const star = document.createElement("div");
+    star.classList.add("star");
+
+    star.style.left = Math.random()*window.innerWidth + "px";
+    star.style.animationDuration = (Math.random()*2+1)+"s";
+
+    document.querySelector(".stars").appendChild(star);
+
+    setTimeout(()=>star.remove(),3000);
+}
+
+setInterval(createStar,200);
+
+update();
+</script>
+
+</body>
+</html>
